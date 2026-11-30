@@ -134,6 +134,8 @@ button:focus-visible{outline:3px solid #FF9A66;outline-offset:2px}
     o+='<text x="675" y="945" text-anchor="middle" font-size="40" fill="#B8A99B">vorne</text>';
     return o+'</svg>';
   }
+  function effHub(){ return s.hubTarget!==null ? s.hubTarget : s.hub; }
+  function skinNote(){ return 'Ferkelradius '+(s.pigD/2)+' mm<br>Spießmitte '+Math.round(OFFSET+s.hub)+' mm<br>Der Antrieb steht bei '+Math.round(s.hub)+' mm Hub'; }
   function progTarget(id){ var p = PROGRAMS.filter(function(x){return x.id===id;})[0]; return clamp(p.dist - OFFSET + s.pigD/2, 0, 300); }
   function updateLive(){
     var hd=document.getElementById('pigHead'); if(hd) hd.innerHTML = pigSvg(300,140,76,false,pigProg());
@@ -211,8 +213,8 @@ button:focus-visible{outline:3px solid #FF9A66;outline-offset:2px}
       +'<div class="note">Nach dem Tippen zündet der Brenner einige Sekunden. Erst wenn die Flamme brennt, färbt sich die Taste. Die Hitze am Ferkel stellst du über den Abstand zur Flamme ein.</div></div>';
     h += '<div class="card"><div class="row" style="align-items:baseline"><div class="lbl">Abstand Flamme → Haut</div><div id="skinTxt" style="font-size:24px;font-weight:700">'+skin+' mm</div></div>'
       +'<div id="topView">'+topView()+'</div>'
-      +'<div class="note" id="skinNote">Draufsicht. Spießmitte '+Math.round(OFFSET+s.hub)+' mm − Ferkelradius '+radius+' mm. Der Antrieb steht bei '+Math.round(s.hub)+' mm Hub, beide Antriebe sind gekoppelt.</div>'
-      +'<div class="grid2"><button class="btn" data-a="closer"'+((s.phase!=='run'&&s.phase!=='idle')?' disabled':'')+'>← Näher</button><button class="btn" data-a="farther"'+((s.phase==='finish'||s.phase==='move'||s.hub>=300)?' disabled':'')+'>Weiter →</button></div>'
+      +'<div class="note" id="skinNote">'+skinNote()+'</div>'
+      +'<div class="grid2"><button class="btn" data-a="closer"'+((s.phase!=='run'&&s.phase!=='idle')||effHub()<=0?' disabled':'')+'>← Näher</button><button class="btn" data-a="farther"'+((s.phase==='finish'||s.phase==='move')||effHub()>=300?' disabled':'')+'>Weiter →</button></div>'
       +'<div class="row"><div class="txt">Ferkel Ø '+s.pigD+' mm</div><button class="btn" style="height:44px;font-size:14px" data-a="setup">Ändern</button></div></div>';
     var sp = '';
     [1,2,3].forEach(function(v){ sp += '<button class="btn'+(s.speed===v?' sel':'')+'" style="height:48px;font-size:14px;padding:0" data-a="speed" data-v="'+v+'">'+v+' U/min</button>'; });
@@ -297,8 +299,8 @@ button:focus-visible{outline:3px solid #FF9A66;outline-offset:2px}
     else if(a==='setup'){ s.started=false; }
     else if(a==='tdn'){ s.target = clamp(s.target-1,60,95); }
     else if(a==='tup'){ s.target = clamp(s.target+1,60,95); }
-    else if(a==='closer'){ if(s.phase==='run'||s.phase==='idle'){ s.hubTarget=null; s.hub = clamp(s.hub-20,0,300); s.program=''; } }
-    else if(a==='farther'){ if(s.phase==='run'||s.phase==='idle'||s.phase==='parked'){ s.hubTarget=null; s.hub = clamp(s.hub+20,0,300); s.program=''; } }
+    else if(a==='closer'){ if(s.phase==='run'||s.phase==='idle'){ s.hubTarget = clamp((s.hubTarget!==null?s.hubTarget:s.hub)-20,0,300); s.program=''; } }
+    else if(a==='farther'){ if(s.phase==='run'||s.phase==='idle'||s.phase==='parked'){ s.hubTarget = clamp((s.hubTarget!==null?s.hubTarget:s.hub)+20,0,300); s.program=''; } }
     else if(a==='spin'){ if(s.phase==='run'){ s.phase='finish'; } else if(s.phase==='parked'||s.phase==='idle'){ s.phase='run'; s.spin=true; s.program = s.program||'garen'; s.hubTarget = progTarget(s.program); } }
     else if(a==='burner'){
       if(s.burnerOn){ s.burnerOn = false; }
@@ -344,7 +346,7 @@ button:focus-visible{outline:3px solid #FF9A66;outline-offset:2px}
         var tv = document.getElementById('topView'); if(tv) tv.innerHTML = topView();
         var sk = document.getElementById('skinTxt'), nt = document.getElementById('skinNote');
         if(sk) sk.textContent = Math.round(OFFSET + s.hub - s.pigD/2) + ' mm';
-        if(nt) nt.textContent = 'Draufsicht. Spießmitte '+Math.round(OFFSET+s.hub)+' mm − Ferkelradius '+(s.pigD/2)+' mm. Der Antrieb steht bei '+Math.round(s.hub)+' mm Hub, beide Antriebe sind gekoppelt.';
+        if(nt) nt.innerHTML = skinNote();
       }
       else if(s.phase==='run'||s.phase==='finish'){
         var gb = document.getElementById('rotB'), gf = document.getElementById('rotF');
