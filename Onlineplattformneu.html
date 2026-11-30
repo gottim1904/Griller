@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid #FF9A66;outline-offset:2px}
     {id:'garen',name:'Garen',tag:'Hauptphase',tagc:'#7AD9A3',dist:450,desc:'Mit Abstand zur Flamme, das Fleisch gart gleichmäßig durch.'},
     {id:'knusprig',name:'Knusprig',tag:'Zum Schluss',tagc:'#FFB27F',dist:220,desc:'Am Ende wieder nah an die Flamme für die knusprige Kruste.'}
   ];
-  var s = {welcome:true,started:false,pigD:300,tab:'grill',burnerOn:false,hub:300,hubTarget:null,spin:false,speed:2,target:82,program:'',simSpeed:1,phase:'idle',angle:0};
+  var s = {bstate:'off',bUntil:null,welcome:true,started:false,pigD:300,tab:'grill',burnerOn:false,hub:300,hubTarget:null,spin:false,speed:2,target:82,program:'',simSpeed:1,phase:'idle',angle:0};
   var core = 20, hist = [20], dir = 1;
   var STAGES = [
     {body:'#F2A5B5',acc:'#E88CA0',leg:'#D9798F',belly:'#E693A6',hi:'#F9C6D1',sn:'#F4A9B8',ch:'#F28FA3',ear:'#F8BCC8',dk:'#5E3A47',dk2:'#6E4552'},
@@ -202,15 +202,28 @@ button:focus-visible{outline:3px solid #FF9A66;outline-offset:2px}
       +'<div class="bar"><div id="coreBar" style="width:'+prog+'%"></div></div>'
       +'<svg viewBox="0 0 320 70" width="100%" height="70" role="img" aria-label="Verlauf der Kerntemperatur seit dem Start" style="display:block"><line id="sparkT" x1="0" y1="'+ty.toFixed(1)+'" x2="320" y2="'+ty.toFixed(1)+'" stroke="#5A4C42" stroke-width="1" stroke-dasharray="4 4"/><polyline id="spark" points="'+sp.pts+'" fill="none" stroke="#FF7A3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle id="sparkDot" cx="'+sp.x+'" cy="'+sp.y+'" r="5" fill="#FF7A3D"/></svg>'
       +'<div class="scale"><span>Start</span><span>Zieltemperatur</span><span>jetzt</span></div></div>';
-    var bst = s.burnerOn ? 'An' : s.igniting ? 'Zündet' : 'Aus';
-    var bbtn = s.burnerOn
-      ? '<button class="btn" style="width:100%;height:64px;font-size:20px;font-weight:700;background:#FF7A3D;color:#14110F" data-a="burner">Brenner an – ausschalten</button>'
-      : s.igniting
-        ? '<button class="btn" style="width:100%;height:64px;font-size:20px;font-weight:700;background:#4A423C;color:#D2C4B7;opacity:1" data-a="burner" disabled>Zündet …</button>'
-        : '<button class="btn" style="width:100%;height:64px;font-size:20px;font-weight:700" data-a="burner">Brenner ein</button>';
+    var BS = 'width:100%;height:64px;font-size:20px;font-weight:700';
+    var left = s.bUntil ? Math.max(0,Math.ceil((s.bUntil-Date.now())/1000)) : 0;
+    var bst = {off:'Aus', gas:'Gas frei', run:'Betrieb', lock:'Sperrzeit'}[s.bstate];
+    var bbtn, bnote;
+    if(s.bstate==='run'){
+      bbtn = '<button class="btn" style="'+BS+';background:#FF7A3D;color:#14110F" data-a="burnerout">Brenner löschen</button>';
+      bnote = '';
+    } else if(s.bstate==='gas'){
+      bbtn = '<div style="padding:14px;border-radius:12px;background:#2B2420;font-size:16px;line-height:1.4;margin-bottom:10px"><b>Ventil offen, Gas steht an den Zündhähnen an.</b><br>Jetzt am Griller beide Knöpfe drücken und zünden. Noch <b id="bLeft">'+left+'</b> s.</div>'
+        +'<button class="btn ok" style="'+BS+'" data-a="ignok">Zündung ok</button>'
+        +'<button class="btn" style="width:100%;margin-top:10px;height:44px" data-a="gascancel">Abbrechen</button>';
+      bnote = 'Bestätige erst, wenn alle Flammen brennen. Ohne Bestätigung schließt das Ventil nach Ablauf der Zeit.';
+    } else if(s.bstate==='lock'){
+      bbtn = '<button class="btn" style="'+BS+';background:#4A423C;color:#D2C4B7;opacity:1" disabled>Gesperrt – noch <span id="bLeft">'+left+'</span> s</button>';
+      bnote = 'Das Ventil ist zu und kann vorerst nicht geöffnet werden. Danach <b style="color:#FF5A4D">Zündhähne von Hand auf „Aus“ drehen</b>.';
+    } else {
+      bbtn = '<button class="btn" style="'+BS+'" data-a="gasopen">Ventil öffnen</button>';
+      bnote = 'Das Ventil öffnet das Gasventil. Danach zündest du am Griller von Hand.';
+    }
     h += '<div class="card"><div class="row"><div class="lbl">Gasbrenner</div><div style="font-size:32px;font-weight:700;letter-spacing:-.02em">'+bst+'</div></div>'
       +bbtn
-      +'<div class="note">Nach dem Tippen zündet der Brenner einige Sekunden. Erst wenn die Flamme brennt, färbt sich die Taste. Die Hitze am Ferkel stellst du über den Abstand zur Flamme ein.</div></div>';
+      +(bnote?'<div class="note">'+bnote+'</div>':'')+'</div>';
     h += '<div class="card"><div class="row" style="align-items:baseline"><div class="lbl">Abstand Flamme → Haut</div><div id="skinTxt" style="font-size:24px;font-weight:700">'+skin+' mm</div></div>'
       +'<div id="topView">'+topView()+'</div>'
       +'<div class="note" id="skinNote">'+skinNote()+'</div>'
@@ -223,7 +236,7 @@ button:focus-visible{outline:3px solid #FF9A66;outline-offset:2px}
     h += '<div class="card"><div class="row"><div><div class="lbl">Drehspieß</div><div style="font-size:20px;font-weight:700">'+spinTxt+'</div></div>'
       +'<button class="btn'+((s.phase==='parked'||s.phase==='idle')?' ok':'')+'" style="min-width:112px;height:48px;font-weight:700;font-size:15px" data-a="spin"'+(busy?' disabled':'')+'>'+(s.phase==='run'?'Stopp':busy?'Stopp läuft':'Start')+'</button></div><div class="grid3">'+sp+'</div>'
       +'<div class="note">„Start“ fährt auf die Position des gewählten Programms (Standard: Garen) und startet die Drehung. Mit „Stopp“ dreht der Spieß die laufende Umdrehung fertig, fährt ganz weg vom Brenner und bleibt dort stehen. So kannst du ihn herausnehmen.</div>'
-      +(s.phase==='parked'?'<div class="note" style="color:#7AD9A3;font-weight:600">Der Spieß steht in der äußersten Endlage und kann entnommen werden.</div>':'')+'</div>';
+      +(s.phase==='parked'?'<div class="note" style="color:#7AD9A3;font-weight:600">Der Spieß steht in der äußersten Endlage und kann entnommen werden.'+(s.burnerOn?' Bitte vorher den Brenner ausschalten.':'')+'</div>':'')+'</div>';
     h += '<div class="note" style="text-align:center;padding:0 8px 4px">Der Not-Aus am Schaltschrank bleibt immer der Hardware-Taster. Bricht die Verbindung ab, schließt das Gasventil.</div>';
     return h;
   }
@@ -283,7 +296,7 @@ button:focus-visible{outline:3px solid #FF9A66;outline-offset:2px}
       });
       nav = '<nav>'+nav+'</nav>';
     }
-    var status = (s.burnerOn?'Brenner läuft':'Brenner aus')+' · Spieß '+(s.spin?'dreht':'steht');
+    var status = (s.burnerOn?'Brenner an':s.bstate==='gas'?'Gas frei':s.bstate==='lock'?'Sperrzeit':'Brenner aus')+' · Spieß '+(s.spin?'dreht':'steht');
     var keep = app.querySelector('main') ? app.querySelector('main').scrollTop : 0;
     app.innerHTML = '<header><div><h1 class="logo" aria-label="PigSpin"><svg viewBox="0 0 500 500" width="46" height="46" aria-hidden="true" style="flex-shrink:0"><circle cx="250" cy="250" r="230" fill="#232844"/><path d="M298.7 68.4 A188 188 0 1 1 73.3 185.7" fill="none" stroke="#FF6B2C" stroke-width="22" stroke-linecap="round"/><polygon points="88.4,144.4 41.4,174.1 105.3,197.3" fill="#FF6B2C"/><polygon points="148,205 158,128 228,176" fill="#F7A8B8"/><polygon points="352,205 342,128 272,176" fill="#F7A8B8"/><polygon points="162,190 167,148 204,176" fill="#E47E95"/><polygon points="338,190 333,148 296,176" fill="#E47E95"/><ellipse cx="250" cy="262" rx="108" ry="100" fill="#FFB9C8"/><ellipse cx="250" cy="298" rx="50" ry="36" fill="#F48CA5"/><ellipse cx="232" cy="298" rx="8" ry="13" fill="#14182B"/><ellipse cx="268" cy="298" rx="8" ry="13" fill="#14182B"/><circle cx="208" cy="237" r="11" fill="#14182B"/><circle cx="292" cy="237" r="11" fill="#14182B"/><circle cx="211" cy="233" r="3.5" fill="#fff"/><circle cx="295" cy="233" r="3.5" fill="#fff"/></svg><span>Pig<b>Spin</b></span></h1><div class="sub">'+status+'</div></div><div id="pigHead" style="flex-shrink:0">'+pigSvg(300,140,76,false,pigProg())+'</div></header><main>'+body+'</main>'+nav;
     var m = app.querySelector('main'); if (m) m.scrollTop = keep;
@@ -302,10 +315,10 @@ button:focus-visible{outline:3px solid #FF9A66;outline-offset:2px}
     else if(a==='closer'){ if(s.phase==='run'||s.phase==='idle'){ s.hubTarget = clamp((s.hubTarget!==null?s.hubTarget:s.hub)-20,0,300); s.program=''; } }
     else if(a==='farther'){ if(s.phase==='run'||s.phase==='idle'||s.phase==='parked'){ s.hubTarget = clamp((s.hubTarget!==null?s.hubTarget:s.hub)+20,0,300); s.program=''; } }
     else if(a==='spin'){ if(s.phase==='run'){ s.phase='finish'; } else if(s.phase==='parked'||s.phase==='idle'){ s.phase='run'; s.spin=true; s.program = s.program||'garen'; s.hubTarget = progTarget(s.program); } }
-    else if(a==='burner'){
-      if(s.burnerOn){ s.burnerOn = false; }
-      else if(!s.igniting){ s.igniting = true; setTimeout(function(){ s.igniting = false; s.burnerOn = true; render(); }, 3500); }
-    }
+    else if(a==='gasopen'){ if(s.bstate==='off'){ s.bstate='gas'; s.bUntil=Date.now()+60000; } }
+    else if(a==='ignok'){ if(s.bstate==='gas'){ s.bstate='run'; s.burnerOn=true; s.bUntil=null; } }
+    else if(a==='gascancel'){ if(s.bstate==='gas'){ s.bstate='lock'; s.bUntil=Date.now()+60000; } }
+    else if(a==='burnerout'){ if(s.bstate==='run'){ s.bstate='lock'; s.burnerOn=false; s.bUntil=Date.now()+60000; } }
     else if(a==='speed'){ s.speed = Number(v); }
     else if(a==='tab'){ s.tab = v; }
     else if(a==='simspeed'){ s.simSpeed = Number(v); }
@@ -324,7 +337,15 @@ button:focus-visible{outline:3px solid #FF9A66;outline-offset:2px}
     if(!s.started) return;
     if(s.burnerOn){ core += dir*2*s.simSpeed; if(core>=100){ core=100; dir=-1; } else if(core<=20){ core=20; dir=1; } } else core = Math.max(20, core-0.05);
     hist.push(core); if(hist.length>240) hist.shift();
+    var exp = false;
+    if(s.bUntil && (s.bstate==='gas' || s.bstate==='lock')){
+      if(Date.now()>s.bUntil){
+        if(s.bstate==='gas'){ s.bstate='lock'; s.bUntil=Date.now()+60000; } else { s.bstate='off'; s.bUntil=null; }
+        exp=true;
+      } else { var bl=document.getElementById('bLeft'); if(bl) bl.textContent = Math.ceil((s.bUntil-Date.now())/1000); }
+    }
     updateLive();
+    if(exp) render();
   }, 1000);
   var lastT = 0;
   function frame(ts){
