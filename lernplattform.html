@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fertigungstechnik lernen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, werkstattnah, präzise – ein Lernwerkzeug, kein Poster.
+   IDEA: ein technisches Zeichenblatt mit Schriftfeld, darauf die eigenen markierten Lernzettel.
+   PICTURE: ein Messschieber, dessen Schieber so weit aufgeht, wie viele der 46 Fragen sicher sitzen.
+   COLOUR and TYPE: Zeichenpapier-Weiß, Tusche-Schwarz, Textmarker-Orange, Fragen-Rot wie auf den Blättern; Barlow Condensed + Barlow (DIN-Anmutung).
+   LAYOUT: Titel und Messschieber als Kopfband, darunter Modus-Reiter, Teile-Filter und eine Arbeitskarte mittig. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0f1215);--card:light-dark(#fff,#171b1f);--ink:light-dark(#15181c,#eceef0);--mute:light-dark(#596169,#9ba4ac);--line:light-dark(#d6dade,#2b3137);--grid:light-dark(#eef0f1,#14181b);--q:light-dark(#b3261e,#ff8f80);--mk:#ffad6e;--acc:light-dark(#d9480f,#ff8f4d);--ok:light-dark(#1d7a4b,#5fd39a);--bad:light-dark(#b3261e,#ff8f80);--soft:light-dark(#f3f4f5,#1f2429)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 60px}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+h1{font:600 clamp(32px,5.4vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.stat{color:var(--mute);font-size:16px}.stat b{color:var(--ink);font-weight:600}
+.fig{position:relative;height:132px;margin:10px 0 18px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#sl{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--ink);margin-bottom:14px}
+.tabs button{border:0;background:none;min-height:46px;padding:0 16px;font:600 19px "Barlow Condensed",sans-serif;color:var(--mute);border-radius:8px 8px 0 0}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{display:flex;flex-direction:column;gap:5px;min-height:44px;padding:7px 12px 8px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;font-size:14px;font-weight:500;text-align:left}
+.chip[aria-pressed=true]{border-color:var(--ink)}
+.chip[aria-pressed=false]{opacity:.55}
+.chip s{text-decoration:none;display:block;height:4px;border-radius:2px;background:var(--soft);overflow:hidden}
+.chip s i{display:block;height:100%;background:var(--acc)}
+.chip.all{justify-content:center}
+.card{position:relative;background:var(--card);border:1.5px solid var(--ink);border-radius:4px;padding:clamp(18px,3.5vw,34px);box-shadow:6px 6px 0 var(--line)}
+.tag{font-size:14px;color:var(--mute);margin-bottom:8px}
+.qq{font:600 clamp(24px,3.6vw,32px)/1.15 "Barlow Condensed",sans-serif;color:var(--q);margin:0 0 6px;text-wrap:balance}
+.ans{font-size:17px;border-top:1.5px dashed var(--line);margin-top:18px;padding-top:16px;max-width:70ch}
+.ans ul,.ans ol{margin:0;padding-left:1.3em}.ans li{margin:3px 0}
+mark{color:#15181c;background:linear-gradient(transparent 10%,var(--mk) 10%,var(--mk) 90%,transparent 90%);padding:0 .18em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{min-height:48px;padding:0 20px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);font-weight:600;font-size:16px}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.ok{border-color:var(--ok);color:var(--ok)}.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn small{font-weight:400;opacity:.7;margin-left:6px}
+.sf{position:absolute;right:-1.5px;bottom:-1.5px;display:grid;grid-template-columns:auto auto auto;border:1.5px solid var(--ink);font-size:13px;background:var(--card)}
+.sf span{padding:3px 10px;border-left:1.5px solid var(--ink)}.sf span:first-child{border-left:0}
+.dots{letter-spacing:2px;color:var(--acc)}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{text-align:left;padding:13px 16px;min-height:52px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;line-height:1.4;display:flex;gap:12px}
+.opt b{font-family:"Barlow Condensed",sans-serif;font-size:18px;color:var(--mute)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.opt.used{opacity:.35}
+.seq{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding:0;list-style:none;counter-reset:s}
+.seq li{counter-increment:s;padding:8px 12px;border-radius:8px;background:var(--soft)}.seq li::before{content:counter(s) ". ";font-weight:600}
+.seq li.r{background:color-mix(in srgb,var(--ok) 15%,var(--card))}.seq li.w{background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.gap{font-size:16px;border:0;border-bottom:2px solid var(--acc);background:color-mix(in srgb,var(--mk) 22%,transparent);padding:2px 6px;margin:2px 0;max-width:100%;border-radius:4px 4px 0 0}
+.gap.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.gap.w{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.fix{color:var(--ok);font-weight:600;margin:0 4px 0 2px}
+.meter{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:4px 0 18px}.meter i{display:block;height:100%;background:var(--acc)}
+.big{font:700 clamp(48px,9vw,80px)/1 "Barlow Condensed",sans-serif}
+.search{width:100%;min-height:48px;font-size:16px;padding:0 14px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);margin-bottom:18px}
+.list h2{font:600 22px "Barlow Condensed",sans-serif;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.item{padding:14px 0;border-bottom:1px solid var(--line)}
+.item .qq{font-size:21px}.item .ans{border:0;margin:4px 0 0;padding:0;font-size:16px}
+.lvl{font-size:13px;color:var(--mute);margin-top:6px}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.hint{font-size:13px;color:var(--mute);margin-top:16px}
+@media(max-width:600px){.tabs button{padding:0 11px;font-size:17px}.chip{font-size:13px;padding:6px 9px}.sf{position:static;margin-top:18px;width:max-content}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){#sl{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Fertigungstechnik lernen</h1>
+    <div class="stat" id="stat">46 Prüfungsfragen aus Teil 1 bis 7</div>
+  </header>
+  <div class="fig" id="cal" role="img" aria-label="Messschieber zeigt den Lernfortschritt"></div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="karten">Karteikarten</button>
+    <button role="tab" data-tab="quiz">Quiz</button>
+    <button role="tab" data-tab="luecken">Lückentext</button>
+    <button role="tab" data-tab="alle">Alle Fragen</button>
+  </nav>
+  <div class="chips" id="chips"></div>
+  <main id="stage"></main>
+</div>
+<script>
+{
+const C=[['Gießen','S. 25'],['Warm- und Kaltumformen','S. 42'],['Zugdruckumformen','S. 53'],['Biegen','S. 64'],['Richten','S. 75'],['Scherschneiden','S. 90'],['Thermisches Trennen','S. 98/99']];
+const Q=[
+[0,'Was sind die Anforderungen an einen Gusswerkstoff?',['Gute Gießbarkeit','Gutes Fließvermögen','Geringe Schwindung','Geringe Lunkerbildung','Gute mechanische Eigenschaften']],
+[0,'Was sind die wirtschaftlichen Aspekte des Gießens?',['Herstellung komplexer Formen möglich','Wenig Materialverlust','Geringe Nachbearbeitung','Wirtschaftlich bei Serienfertigung','Teilweise hohe Werkzeugkosten']],
+[0,'Was versteht man unter Formfüllungsvermögen?','Die Fähigkeit eines flüssigen Werkstoffs, eine [[Gießform vollständig auszufüllen]], auch bei [[dünnen Wandstärken]].'],
+[0,'Was versteht man unter Vollformgießen?','Ein Gießverfahren mit einem [[Modell aus Schaumstoff]], das in der Form bleibt und beim Eingießen der Schmelze [[verdampft]] bzw. zersetzt wird.'],
+[0,'Welche Verfahren zählen zum Gießen mit verlorenen Formen mit Dauermodellen?',['Sandgießen','Maskenformgießen','Vakuumformgießen']],
+[0,'Welche Varianten des Gießens in Dauerformen kennen Sie?',['Kokillengießen','Druckgießen','Schleudergießen','Stranggießen']],
+[0,'Wie ist der Arbeitsablauf beim Druckgießen?',['Form schließen','Flüssiges Metall unter hohem Druck einspritzen','Metall erstarren lassen','Form öffnen','Gussteil auswerfen'],1],
+[0,'Welche Fließgeschwindigkeiten werden beim Druckgießen erreicht?','Je nach Verfahren etwa [[10–100 m/s]] an der Anschnittstelle.'],
+[0,'Welche Halbzeuge können mit dem Verfahren des Schleudergießens erzeugt werden?',['Rohre','Buchsen','Hülsen','Ringe']],
+[1,'Was versteht man unter Warmumformen?','Warmumformen ist das [[Verformen]] eines Werkstücks bei hoher Temperatur, [[oberhalb]] der [[Rekristallisationstemperatur]].'],
+[1,'Was versteht man unter Kaltumformen?','Kaltumformen ist das [[Verformen]] eines Werkstücks [[unterhalb]] der [[Rekristallisationstemperatur]], meist [[bei Raumtemperatur]].'],
+[1,'Welche Temperatur wird beim Kaltwalzen nicht überschritten?','Beim Kaltwalzen wird die [[Rekristallisationstemperatur]] nicht überschritten.'],
+[1,'Wovon ist die Schmiedbarkeit von Werkstoffen abhängig?','Von der [[Werkstoffart]], der [[Temperatur]] und der [[Umformgeschwindigkeit]].'],
+[1,'Wie hoch ist die Temperatur beim Halbwarmschmieden?','Beim Halbwarmschmieden liegt die Temperatur bei etwa [[600–900 °C]] (bei Stahl).'],
+[1,'Wie nennt man die Hohlkontur bei Schmiedegesenken?','Die Hohlkontur nennt man [[Gravur]].'],
+[1,'Wie nennt man das formgebende Werkzeug beim Strangpressen?','Das formgebende Werkzeug heißt [[Matrize]].'],
+[1,'Wie hoch ist die Temperatur beim Strangpressen?','Beim Warmstrangpressen liegt die Temperatur [[je nach Werkstoff]] bei etwa [[350–1.250 °C]].'],
+[2,'Erklären Sie den Begriff Zugdruckumformen.','Zugdruckumformen ist das [[plastische Verformen]] eines Werkstücks durch gleichzeitig wirkende [[Zug- und Druckkräfte]], ohne Material abzutragen.'],
+[2,'Welche Werkstoffe werden zur Herstellung von Ziehsteinen verwendet?',['Hartmetall','Werkzeugstahl','Diamant (Natur- oder Industriediamant)','Keramik']],
+[2,'Welche Verfahren gibt es beim Zugdruckumformen durch Drücken?',['Drücken','Drückwalzen','Abstreckdrücken']],
+[2,'Welche Vorteile bietet das Profilieren?',['Hohe Produktionsgeschwindigkeit','Geringer Materialverlust','Gute Maßgenauigkeit','Herstellung langer Profile','Wirtschaftlich bei großen Stückzahlen']],
+[3,'Was ist die neutrale Faser?','Die neutrale Faser ist die [[Schicht im Werkstück]], die beim Biegen [[weder gestreckt noch gestaucht]] wird. Ihre [[Länge bleibt gleich]].'],
+[3,'Warum ist der Faserverlauf beim Biegen zu beachten?','Damit [[keine Risse]] entstehen. Am besten wird [[quer zur Walzrichtung]] gebogen, da der Werkstoff dabei weniger rissgefährdet ist.'],
+[3,'Wie groß ist der Mindestbiegeradius bei Stahl?','Bei gut biegbarem Stahl beträgt der Mindestbiegeradius ungefähr [[das 1-Fache der Blechdicke]] (r ≈ s). Er hängt vom [[Werkstoff]] und der [[Walzrichtung]] ab.'],
+[3,'Was bestimmt der Rückfederungsfaktor?','Er gibt an, wie stark ein Werkstück [[nach dem Biegen elastisch zurückfedert]], und dient zur Bestimmung des notwendigen Überbiegens.'],
+[3,'Welche Biegeverfahren kennen Sie?',['Freies Biegen','Gesenkbiegen','Schwenkbiegen','Walzbiegen','Rundbiegen']],
+[3,'Was ist freies Biegen?','Beim freien Biegen wird das Werkstück [[zwischen Stempel und Matrize gebogen]], ohne vollständig in die Matrize gedrückt zu werden. Der Biegewinkel wird durch die Eindringtiefe bestimmt.'],
+[3,'Erklären Sie das Schwenkbiegen.','Beim Schwenkbiegen wird das Blech [[fest eingespannt]] und durch eine [[schwenkbare Biegewange]] um eine Kante gebogen.'],
+[4,'Warum müssen Werkstücke gerichtet werden?','Um [[Verformungen, Krümmungen und Verzug]] zu [[beseitigen]] und die gewünschte Form und Maßgenauigkeit wiederherzustellen.'],
+[4,'Wie wird das Richten von Werkstücken unterteilt?',['[[Kaltrichten]]: Richten durch mechanische Kräfte ohne Erwärmung.','[[Warmrichten]]: Richten durch gezielte Erwärmung und anschließende Abkühlung.']],
+[4,'Was sind Wärmefiguren?','Wärmefiguren sind gezielt [[erwärmte Bereiche]] am Werkstück, die beim [[Abkühlen schrumpfen]] und dadurch das Werkstück [[richten]].'],
+[4,'Wozu werden beim Warmrichten Wärmepunkte gesetzt?','Um örtliche [[Verformungen und Beulen]] durch [[gezieltes Erwärmen]] und anschließendes [[Schrumpfen]] zu beseitigen.'],
+[4,'Wie wird die Brennerauswahl beim Flammrichten bestimmt?','Die Brennergröße wird nach [[Werkstoff]], [[Blechdicke]] und benötigter [[Wärmemenge]] ausgewählt.'],
+[5,'Nennen Sie die Stufen des Werkstoffverhaltens beim Scherschneiden.',['Elastische Verformung','Plastische Verformung','Rissbildung','Bruch und Trennung des Werkstoffs'],1],
+[5,'Welchen Einfluss hat der Scherspalt?','Der Scherspalt beeinflusst die [[Schnittqualität]], [[Gratbildung]], [[Schneidkraft]] und den [[Werkzeugverschleiß]].'],
+[5,'Welche Bauarten von Schneidwerkzeugen gibt es?',['Einfachschneidwerkzeuge','Folgeschneidwerkzeuge','Gesamtschneidwerkzeuge','Verbundschneidwerkzeuge']],
+[5,'Was bedeutet Nibbeln?','Nibbeln ist das [[schrittweise Ausschneiden von Konturen]] aus Blechen durch viele [[kleine, aufeinanderfolgende Stanzhübe]].'],
+[5,'Welche Vorteile bietet das Nibbeln?',['Herstellung komplizierter Konturen','Hohe Flexibilität','Keine speziellen Formwerkzeuge nötig','Gut für Einzelstücke und Kleinserien','Innen- und Außenkonturen möglich']],
+[6,'Welche Trennverfahren gibt es?',['Autogenes Brennschneiden','Plasma-Schmelzschneiden','Laserschneiden','Wasserstrahlschneiden']],
+[6,'Mit welchem Verfahren können so gut wie alle Werkstoffe getrennt werden?','Mit dem [[Wasserstrahlschneiden]], da es nahezu alle Werkstoffe [[ohne Wärmeeinwirkung]] trennen kann.'],
+[6,'Wofür wird Pulver-Brennschneiden eingesetzt?','Zum Schneiden von [[schwer brennschneidbaren Werkstoffen]], z. B. hochlegierten Stählen und Gusseisen. [[Metallpulver]] unterstützt dabei den [[Schneidvorgang]].'],
+[6,'Aus welchem Werkstoff ist die Elektrode beim Plasma-Schmelzschneiden gefertigt?','Meist aus [[Wolfram]] oder aus [[Kupfer]] mit einem Hafnium- bzw. [[Zirkoniumeinsatz]].'],
+[6,'Warum wird dieser Werkstoff für die Elektrode verwendet?','Wegen der hohen [[Temperaturbeständigkeit]] und guten [[elektrischen Leitfähigkeit]]. Dadurch hält die Elektrode den hohen Temperaturen des Lichtbogens stand.'],
+[6,'Welche Laserarten werden beim Laserschneiden eingesetzt?',['CO₂-Laser','Faserlaser','Nd:YAG-Laser']],
+[6,'Welche Aufgabe hat das Prozessgas beim Laserschneiden?','Es bläst [[geschmolzenes Material aus der Schnittfuge]], schützt die Schnittstelle und kann den Schneidprozess unterstützen.'],
+[6,'Welche Geschwindigkeiten und Drücke herrschen beim Wasserstrahlschneiden?','Bis zu [[1000 m/s]] und [[6000 bar]].']
+].map((r,i)=>({n:i+1,c:r[0],q:r[1],a:r[2],o:!!r[3]}));
+const N=Q.length,KEY='ft-lernen-v1',TABS=['karten','quiz','luecken','alle'];
+let S={lv:{},ch:[0,1,2,3,4,5,6]};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lv)S={lv:d.lv,ch:Array.isArray(d.ch)?d.ch:S.ch}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lv=x=>S.lv[x.n]||0;
+const setLv=(x,v)=>{S.lv[x.n]=Math.max(0,Math.min(3,v));save();head()};
+const sel=()=>Q.filter(x=>S.ch.includes(x.c));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const gaps=x=>[].concat(x.a).join(' ').match(/\[\[(.+?)\]\]/g)?.map(t=>t.slice(2,-2))||[];
+const plain=s=>s.replace(/\[\[|\]\]/g,'');
+const ansText=x=>Array.isArray(x.a)?x.a.map(plain).join(' · '):plain(x.a);
+let gi=0;
+const line=(s,gap)=>h(s).replace(/\[\[(.+?)\]\]/g,(m,t)=>gap?`<input class="gap" data-g="${gi++}" style="width:${Math.min(t.length+3,30)}ch" aria-label="Lücke ${gi}" autocomplete="off" autocapitalize="off" spellcheck="false">`:`<mark>${t}</mark>`);
+const fmt=(x,gap)=>{gi=0;return Array.isArray(x.a)?`<${x.o?'ol':'ul'}>${x.a.map(s=>`<li>${line(s,gap)}</li>`).join('')}</${x.o?'ol':'ul'}>`:`<p style="margin:0">${line(x.a,gap)}</p>`};
+const tag=x=>`Teil ${x.c+1} · ${C[x.c][0]} · ${C[x.c][1]}`;
+const dots=x=>'●'.repeat(lv(x))+'○'.repeat(3-lv(x));
+const sf=x=>`<div class="sf" aria-label="Schriftfeld"><span>Nr. ${x.n}</span><span>Teil ${x.c+1}</span><span>Stufe <span class="dots">${dots(x)}</span></span></div>`;
+const none=`<div class="card empty">Wähle oben mindestens einen Teil aus.</div>`;
+function pick(pool,last){
+  if(!pool.length)return null;
+  let p=pool.length>3?pool.filter(x=>!last.includes(x.n)):pool;
+  const w=p.map(x=>[8,4,2,1][lv(x)]),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;
+  for(let i=0;i<p.length;i++){r-=w[i];if(r<=0)return p[i]}return p[p.length-1];
+}
+/* Messschieber */
+const cal=$('cal');let cx0=0,cx1=0;
+function drawCal(){
+  const W=cal.clientWidth,H=cal.clientHeight,x0=52,x1=W-118,by=30,bh=32;if(W<200)return;cx0=x0;cx1=x1;
+  let t='';for(let i=0;i<=N;i++){const x=x0+(x1-x0)*i/N,l=i%10===0||i===N?14:i%5===0?10:6;t+=`<line x1="${x}" x2="${x}" y1="${by+bh}" y2="${by+bh-l}"/>`;if(i%10===0||(i===N&&W>=520))t+=`<text x="${x}" y="${by+bh-17}" text-anchor="middle">${i}</text>`}
+  cal.innerHTML=`<svg aria-hidden="true"><defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f2"/><stop offset=".55" stop-color="#b2b9c0"/><stop offset="1" stop-color="#d8dcdf"/></linearGradient><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b545c"/><stop offset="1" stop-color="#262c31"/></linearGradient></defs>
+  <polygon points="${x0-44},${by-12} ${x0},${by-12} ${x0},${H-6} ${x0-9},${H-6} ${x0-44},${by+bh+26}" fill="url(#st)" stroke="#7d868e"/>
+  <rect x="${x0-44}" y="${by}" width="${W-x0+36}" height="${bh}" rx="3" fill="url(#st)" stroke="#7d868e"/>
+  <g stroke="#2a3036" fill="#2a3036" font-size="11" font-family="Barlow,sans-serif" stroke-width="1">${t}</g>
+  <g id="sl"><polygon points="0,${by+bh+12} 0,${H-6} 9,${H-6} 44,${by+bh+12}" fill="url(#st)" stroke="#7d868e"/>
+  <rect x="0" y="${by-14}" width="104" height="${bh+28}" rx="7" fill="url(#hs)"/>
+  <rect x="9" y="${by-6}" width="86" height="${bh+12}" rx="3" fill="#0d1012"/>
+  <text id="calv" x="52" y="${by+bh/2+9}" text-anchor="middle" fill="#ff9a4d" font-size="26" font-weight="700" font-family="Barlow Condensed,sans-serif"></text>
+  <circle cx="22" cy="${by+bh+24}" r="7" fill="url(#hs)"/></g></svg>`;
+  moveCal(false);
+}
+function moveCal(anim){
+  const m=Q.filter(x=>lv(x)>=2).length,g=cal.querySelector('#sl');if(!g)return;
+  if(!anim)g.style.transition='none';
+  g.style.transform=`translateX(${cx0+(cx1-cx0)*m/N}px)`;
+  $('calv').textContent=`${m} / ${N}`;
+  if(!anim){g.getBoundingClientRect();g.style.transition=''}
+}
+const calRO=new ResizeObserver(drawCal);calRO.observe(cal);
+function head(){
+  const m=Q.filter(x=>lv(x)>=2).length,w=Q.filter(x=>S.lv[x.n]!==undefined&&lv(x)<2).length;
+  $('stat').innerHTML=`<b>${m}</b> sicher · <b>${w}</b> in Arbeit · <b>${N-m-w}</b> noch nicht geübt`;
+  cal.setAttribute('aria-label',`Messschieber: ${m} von ${N} Fragen sicher`);
+  moveCal(true);chips();
+}
+function chips(){
+  $('chips').innerHTML=C.map((c,i)=>{const qs=Q.filter(x=>x.c===i),p=Math.round(qs.filter(x=>lv(x)>=2).length/qs.length*100);
+    return `<button class="chip" data-act="ch" data-c="${i}" aria-pressed="${S.ch.includes(i)}" title="${p}% sicher">${i+1} ${h(c[0])}<s><i style="width:${p}%"></i></s></button>`}).join('')+
+    `<button class="chip all" data-act="chall">${S.ch.length===C.length?'Keinen':'Alle'}</button>`;
+}
+/* Karteikarten */
+const K={x:null,open:false,last:[]};
+function karten(){
+  if(!K.x||!S.ch.includes(K.x.c)){K.x=pick(sel(),K.last);K.open=false}
+  const x=K.x;if(!x)return none;
+  return `<article class="card"><div class="tag">${tag(x)}</div><h2 class="qq">${h(x.q)}</h2>
+  ${K.open?`<div class="ans">${fmt(x)}</div><div class="row"><button class="btn ok" data-act="rate" data-v="1">Gewusst<small>1</small></button><button class="btn" data-act="rate" data-v="0">Fast<small>2</small></button><button class="btn bad" data-act="rate" data-v="-9">Nicht gewusst<small>3</small></button></div>`
+  :`<div class="row"><button class="btn pri" data-act="flip">Antwort zeigen<small>Leertaste</small></button><button class="btn" data-act="skip">Überspringen</button></div>`}
+  ${sf(x)}</article><p class="hint">Fragen, die du nicht wusstest, kommen öfter dran. Nach zweimal „Gewusst“ in Folge gilt eine Frage als sicher.</p>`;
+}
+/* Quiz */
+let Z=null;
+function mkQ(x){
+  if(x.o)return{x,seq:[],opts:shuf(x.a.map((_,i)=>i))};
+  const arr=Array.isArray(x.a),pool=shuf(Q.filter(y=>y.n!==x.n&&Array.isArray(y.a)===arr));
+  pool.sort((a,b)=>(b.c===x.c)-(a.c===x.c));
+  return{x,opts:shuf([x,...pool.slice(0,3)]),pick:null};
+}
+function quiz(){
+  if(!sel().length)return none;
+  if(!Z)return `<div class="card"><h2 class="qq" style="color:var(--ink)">Quizrunde</h2><p style="max-width:60ch">Bis zu 10 zufällige Fragen aus den gewählten Teilen (${sel().length} Fragen). Multiple Choice, bei Abläufen bringst du die Schritte in die richtige Reihenfolge.</p><div class="row"><button class="btn pri" data-act="qstart">Runde starten</button></div></div>`;
+  if(Z.i>=Z.items.length){const p=Math.round(Z.ok/Z.items.length*100);
+    return `<div class="card"><div class="tag">Ergebnis</div><div class="big">${Z.ok} / ${Z.items.length}</div><div class="meter"><i style="width:${p}%"></i></div>
+    ${Z.wrong.length?`<p><b>Nochmal ansehen:</b></p>${Z.wrong.map(x=>`<div class="item"><div class="tag">Nr. ${x.n} · ${tag(x)}</div><div class="qq">${h(x.q)}</div><div class="ans">${fmt(x)}</div></div>`).join('')}`:'<p>Alles richtig. Stark!</p>'}
+    <div class="row"><button class="btn pri" data-act="qstart">Neue Runde</button></div></div>`}
+  const it=Z.items[Z.i],x=it.x,done=x.o?it.seq.length===x.a.length:it.pick!==null;
+  let body;
+  if(x.o){const right=done&&it.seq.every((v,i)=>v===i);
+    body=`<p class="tag" style="margin-top:12px">Tippe die Schritte in der richtigen Reihenfolge an.</p><div class="opts">${it.opts.map(i=>`<button class="opt${it.seq.includes(i)?' used':''}" data-act="qord" data-i="${i}" ${it.seq.includes(i)||done?'disabled':''}>${h(plain(x.a[i]))}</button>`).join('')}</div>
+    <ol class="seq">${it.seq.map((v,i)=>`<li class="${done?(v===i?'r':'w'):''}">${h(plain(x.a[v]))}</li>`).join('')}</ol>${done&&!right?`<div class="ans"><b>Richtige Reihenfolge:</b>${fmt(x)}</div>`:''}`;
+  }else{
+    body=`<div class="opts">${it.opts.map((y,i)=>{const c=it.pick===null?'':y.n===x.n?' right':it.pick===y.n?' wrong':'';return `<button class="opt${c}" data-act="qpick" data-n="${y.n}" ${it.pick!==null?'disabled':''}><b>${'ABCD'[i]}</b><span>${h(ansText(y))}</span></button>`}).join('')}</div>${done?`<div class="ans">${fmt(x)}</div>`:''}`;
+  }
+  return `<article class="card"><div class="tag">Frage ${Z.i+1} von ${Z.items.length} · ${tag(x)}</div><div class="meter"><i style="width:${Z.i/Z.items.length*100}%"></i></div><h2 class="qq">${h(x.q)}</h2>${body}
+  ${done?`<div class="row"><button class="btn pri" data-act="qnext">${Z.i+1<Z.items.length?'Weiter':'Auswertung'}</button></div>`:''}${sf(x)}</article>`;
+}
+function qdone(it,ok){if(ok)Z.ok++;else Z.wrong.push(it.x);setLv(it.x,ok?lv(it.x)+1:0)}
+/* Lückentext */
+const L={x:null,res:null,last:[]};
+const norm=s=>s.toLowerCase().replace(/[–—−]/g,'-').replace(/[\s.,;:()]/g,'');
+function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+const same=(u,t)=>{u=norm(u);t=norm(t);return u===t||(u.length>3&&lev(u,t)<=Math.floor(t.length/7))};
+function luecken(){
+  const pool=sel().filter(x=>gaps(x).length);
+  if(!L.x||!S.ch.includes(L.x.c)){L.x=pick(pool,L.last);L.res=null}
+  const x=L.x;if(!x)return none;
+  return `<form class="card" id="lf" autocomplete="off"><div class="tag">${tag(x)}</div><h2 class="qq">${h(x.q)}</h2><div class="ans" style="line-height:2.1">${fmt(x,true)}</div>
+  <div class="row">${L.res?`<button type="button" class="btn pri" data-act="lnext">Nächste Frage</button>`:`<button class="btn pri">Prüfen<small>Enter</small></button><button type="button" class="btn" data-act="lshow">Lösung zeigen</button>`}</div>${sf(x)}</form>
+  <p class="hint">Füll die markierten Begriffe aus deinen Lernzetteln ein. Kleine Tippfehler werden toleriert.</p>`;
+}
+function lcheck(reveal){
+  const x=L.x,g=gaps(x),ins=[...document.querySelectorAll('#lf .gap')];
+  L.res=ins.map((el,i)=>!reveal&&same(el.value,g[i]));
+  ins.forEach((el,i)=>{el.readOnly=true;el.classList.add(L.res[i]?'r':'w');if(!L.res[i])el.insertAdjacentHTML('afterend',`<span class="fix">${h(g[i])}</span>`)});
+  setLv(x,L.res.every(Boolean)?lv(x)+1:0);
+  document.querySelector('#lf .row').innerHTML=`<button type="button" class="btn pri" data-act="lnext">Nächste Frage</button><span style="align-self:center;color:var(--mute)">${L.res.filter(Boolean).length} von ${g.length} richtig</span>`;
+  document.querySelector('#lf .sf .dots').textContent=dots(x);
+}
+/* Alle Fragen */
+let qs='',resetArm=0;
+function alle(){
+  const words=norm(qs);
+  const list=sel().filter(x=>!words||norm(x.q+' '+ansText(x)).includes(words));
+  let out=`<input class="search" id="sq" type="search" placeholder="Suchen, z. B. Matrize oder Rekristallisation" value="${h(qs)}" aria-label="Fragen durchsuchen"><div class="list" id="lst">`;
+  if(!list.length)out+=`<p class="empty">Keine Frage passt zu „${h(qs)}“.</p>`;
+  C.forEach((c,i)=>{const it=list.filter(x=>x.c===i);if(!it.length)return;
+    out+=`<h2>Teil ${i+1} · ${h(c[0])} <span style="font-weight:500;color:var(--mute);font-size:16px">${c[1]}</span></h2>`+it.map(x=>`<div class="item"><div class="qq">${x.n}. ${h(x.q)}</div><div class="ans">${fmt(x)}</div><div class="lvl">Stufe <span class="dots">${dots(x)}</span></div></div>`).join('')});
+  return out+`</div><div class="row"><button class="btn bad" data-act="reset">${resetArm?'Wirklich alles zurücksetzen?':'Fortschritt zurücksetzen'}</button></div>`;
+}
+/* Ablauf */
+let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'karten';
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  $('stage').innerHTML={karten,quiz,luecken,alle}[tab]();
+}
+function go(t){tab=t;if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);render()}
+window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==tab){tab=t;render()}});
+function rate(v){const x=K.x;setLv(x,v<-1?0:lv(x)+v);K.last=[x.n,...K.last].slice(0,3);K.x=null;render()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab],[data-act]');if(!b)return;
+  if(b.dataset.tab)return go(b.dataset.tab);
+  const a=b.dataset.act;
+  if(a==='ch'){const c=+b.dataset.c;S.ch=S.ch.includes(c)?S.ch.filter(v=>v!==c):[...S.ch,c].sort();save();chips();if(tab==='quiz')Z=null;render()}
+  else if(a==='chall'){S.ch=S.ch.length===C.length?[]:C.map((_,i)=>i);save();chips();Z=null;render()}
+  else if(a==='flip'){K.open=true;render()}
+  else if(a==='skip'){K.last=[K.x.n,...K.last].slice(0,3);K.x=null;render()}
+  else if(a==='rate')rate(+b.dataset.v);
+  else if(a==='qstart'){Z={items:shuf(sel()).slice(0,10).map(mkQ),i:0,ok:0,wrong:[]};render()}
+  else if(a==='qpick'){const it=Z.items[Z.i];it.pick=+b.dataset.n;qdone(it,it.pick===it.x.n);render()}
+  else if(a==='qord'){const it=Z.items[Z.i];it.seq.push(+b.dataset.i);if(it.seq.length===it.x.a.length)qdone(it,it.seq.every((v,i)=>v===i));render()}
+  else if(a==='qnext'){Z.i++;render()}
+  else if(a==='lshow')lcheck(true);
+  else if(a==='lnext'){L.last=[L.x.n,...L.last].slice(0,3);L.x=null;render();document.querySelector('#lf .gap')?.focus()}
+  else if(a==='reset'){if(resetArm){S.lv={};save();resetArm=0;K.x=null;L.x=null;Z=null;head()}else{resetArm=1;setTimeout(()=>{resetArm=0;if(tab==='alle')render()},4000)}render()}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault();if(!L.res)lcheck(false)}});
+document.addEventListener('input',e=>{if(e.target.id==='sq'){qs=e.target.value;const pos=e.target.selectionStart;render();const s=$('sq');s.focus();s.setSelectionRange(pos,pos)}});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(tab==='karten'&&K.x){if(!K.open&&(e.key===' '||e.key==='Enter')){e.preventDefault();K.open=true;render()}else if(K.open&&['1','2','3'].includes(e.key))rate([1,0,-9][e.key-1])}
+  if(tab==='quiz'&&Z&&Z.i<Z.items.length){const it=Z.items[Z.i];if(!it.x.o&&it.pick===null&&'1234'.includes(e.key)&&e.key){const y=it.opts[e.key-1];if(y){it.pick=y.n;qdone(it,y.n===it.x.n);render()}}}
+});
+head();render();
+}
+</script>
+</body>
+</html>
